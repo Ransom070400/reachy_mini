@@ -2306,6 +2306,9 @@ export class ReachyMini extends EventTarget implements ReachyMiniInstance {
             // unsubscribed on the daemon). Sent raw so it doesn't touch the
             // local refcount, which already reflects the live consumer count.
             if (this._poseSubRefs > 0) this._sendCommand({ type: 'subscribe_pose' });
+            // Same for logs: subscribeLogs() only sends the command for the
+            // first local subscriber, and subscribers survive a re-dial.
+            if (this._logSubscribers.size > 0) this._sendCommand({ type: 'subscribe_logs' });
             // A fresh session has received no pose frame yet, so a timestamp
             // left over from the previous one must not hold off the poll.
             this._lastPoseFrameAt = 0;
